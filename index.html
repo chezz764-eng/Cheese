@@ -52,7 +52,7 @@ button.btn.lang{border-radius:99px;padding:6px 14px}button.btn:disabled{opacity:
 </div>
 <script>
 (()=>{const config={apiKey:"AIzaSyAH24nxtbbRQYKGrcp55tCd40gJdS0KTC0",authDomain:"let-s-play-chess-in-cheese.firebaseapp.com",databaseURL:"https://let-s-play-chess-in-cheese-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"let-s-play-chess-in-cheese",appId:"1:406065077984:web:7050a06cf02807a1e07a85"};
-const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('не загрузился '+src.split('/').pop()));document.head.append(s)});
 let boot=null;
 const init=()=>boot||(boot=(async()=>{const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';for(const m of['app','auth','database'])await load(base+m+'-compat.js');
  firebase.initializeApp(config);const cred=await firebase.auth().signInAnonymously();return{db:firebase.database(),uid:cred.user.uid}})());
@@ -62,7 +62,7 @@ window.claude={use:async name=>{try{const{db,uid}=await init();
  if(name!=='db')return null;
  return{doc:path=>{const r=db.ref(path);return{get:async()=>{const s=await r.get();return{exists:s.exists(),data:()=>clean(s.val())}},set:v=>r.set(v),update:v=>r.update(v)}},
   collection:path=>({onSnapshot:(next,error)=>db.ref(path).orderByChild('at').limitToLast(50).on('value',s=>next({docs:Object.entries(s.val()||{}).map(([id,v])=>({id,data:()=>clean(v)})),metadata:{fromCache:false}}),error)})}
- }catch(e){console.error(e);return null}}}})();
+ }catch(e){console.error(e);window.fbError=String(e&&(e.code||e.message)||e);return null}}}})();
 </script><script id="eng">
 const E=(()=>{
 const F=f=>{const [p,t,c='-',ep='-',h=0]=f.split(' ');const b=[];for(const ch of p){if(ch==='/')continue;if(ch>='1'&&ch<='8')for(let i=0;i<+ch;i++)b.push('');else b.push(ch)}
@@ -395,7 +395,7 @@ function sync(){const g=cur();s=E.F(START);hist=[E.key(s)];last=hint=null;over=t
  if(over)sel=-1}
 function status(){const g=cur();
  if(onl.state==='init')return L('Подключаемся…','Connecting…');
- if(onl.state==='off')return L('Не удалось подключиться. Проверьте интернет и настройки Firebase, затем обновите страницу.','Could not connect. Check your internet and Firebase settings, then reload.');
+ if(onl.state==='off')return L('Не удалось подключиться. Проверьте интернет и настройки Firebase, затем обновите страницу.','Could not connect. Check your internet and Firebase settings, then reload.')+(window.fbError?' ['+window.fbError+']':'');
  if(onl.err)return onl.err;
  if(!g)return onl.code&&!onl.loaded?L('Ищем вашу партию…','Looking for your game…'):L('Создайте партию или войдите по коду.','Create a game or join with a code.');
  if(!g.b)return L('Код партии: '+g.code+'. Ждём соперника.','Game code: '+g.code+'. Waiting for an opponent.');
